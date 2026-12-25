@@ -1834,7 +1834,13 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
   // ------------------------------------------------------------------ Invoices and Purchasing
 
   /** Keeps a line that cannot be applied yet, with why, to try again until it can. */
-  function miss(ext: string, source: "invoices" | "purchasing", o: { code: string | null; quantity: number; unit: string; reference: string; date: string }, reason: string, data: unknown) {
+  function miss(
+    ext: string,
+    source: "invoices" | "purchasing",
+    o: { code: string | null; quantity: number; unit: string; reference: string; date: string },
+    reason: string,
+    data: unknown,
+  ) {
     run(
       `INSERT INTO unmatched (external_id, source, code, quantity, unit, reference, date, reason, data, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (external_id) DO UPDATE SET reason = excluded.reason`,
@@ -1863,7 +1869,7 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
     adet: "C62",
     ad: "C62",
     stk: "C62",
-    "stück": "C62",
+    stück: "C62",
     kg: "KGM",
     kilo: "KGM",
     l: "LTR",
@@ -1873,7 +1879,7 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
     m: "MTR",
     metre: "MTR",
     meter: "MTR",
-    "m2": "MTK",
+    m2: "MTK",
     "m²": "MTK",
     box: "BX",
     kutu: "BX",
@@ -1964,7 +1970,8 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
     const qty = Math.round((l.quantity * factor) / 1000);
     const step = 10 ** (3 - decimalsOf(item));
     if (!qty || qty % step) return keep(`${l.quantity / 1000} ${l.unit} is not a whole quantity of ${item.unit}.`);
-    if (item.tracking === "serial" && l.serials.length * 1000 !== qty) return keep(`${item.sku} needs a serial number for each unit; Purchasing gave ${l.serials.length}.`);
+    if (item.tracking === "serial" && l.serials.length * 1000 !== qty)
+      return keep(`${item.sku} needs a serial number for each unit; Purchasing gave ${l.serials.length}.`);
     if (item.tracking === "lot" && item.expires) return keep(`${item.sku}'s lots expire: receive it by hand with the lot's date.`);
     const p = c.purchasing ?? { warehouse: c.warehouses[0]!.id, location: null };
     const cost = l.currency === "TRY" ? Math.round((l.unitPrice * 1000) / factor) : undefined;
@@ -1993,7 +2000,15 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
           by.name,
           iso(),
         );
-        receiveLines(by, [line], { reference: l.order, partner: l.supplier, note: l.receipt, source: "purchasing", date: l.receivedOn, batch, externalId: ext });
+        receiveLines(by, [line], {
+          reference: l.order,
+          partner: l.supplier,
+          note: l.receipt,
+          source: "purchasing",
+          date: l.receivedOn,
+          batch,
+          externalId: ext,
+        });
         run("DELETE FROM unmatched WHERE external_id = ?", ext);
       });
     } catch (err) {
@@ -2163,9 +2178,10 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
       counts,
       pendingAdjustments: one<{ n: number }>("SELECT COUNT(*) AS n FROM adjustments WHERE state = 'pending'")!.n,
       unmatched: one<{ n: number }>("SELECT COUNT(*) AS n FROM unmatched")!.n,
-      links: Object.fromEntries(
-        (["invoices", "purchasing"] as const).filter((k) => config?.[k]).map((k) => [k, links[k].error ? 0 : 1]),
-      ) as Record<string, number>,
+      links: Object.fromEntries((["invoices", "purchasing"] as const).filter((k) => config?.[k]).map((k) => [k, links[k].error ? 0 : 1])) as Record<
+        string,
+        number
+      >,
       counters,
     };
   }

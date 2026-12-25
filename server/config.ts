@@ -67,7 +67,21 @@ export interface Config {
 const ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const ENV = /^[A-Z][A-Z0-9_]{0,63}$/;
 const UNIT = /^[A-Z0-9]{1,3}$/;
-const TOP = ["time_zone", "units", "warehouses", "valuation", "negative_stock", "reasons", "approvals", "counts", "reorder", "expiry", "exports", "invoices", "purchasing"];
+const TOP = [
+  "time_zone",
+  "units",
+  "warehouses",
+  "valuation",
+  "negative_stock",
+  "reasons",
+  "approvals",
+  "counts",
+  "reorder",
+  "expiry",
+  "exports",
+  "invoices",
+  "purchasing",
+];
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 
 export const DEFAULT_UNITS: Unit[] = [
@@ -312,8 +326,7 @@ export function parseConfig(raw: string): Config {
 export function configWarnings(c: Config, environment: Record<string, string | undefined>, members: string[], usedUnits: string[] = []): string[] {
   const w: string[] = [];
   if (c.invoices && !environment[c.invoices.token]) w.push(`invoices: ${c.invoices.token} is not set, so sales are not read from Invoices.`);
-  if (c.purchasing && !environment[c.purchasing.token])
-    w.push(`purchasing: ${c.purchasing.token} is not set, so goods received in Purchasing are not read.`);
+  if (c.purchasing && !environment[c.purchasing.token]) w.push(`purchasing: ${c.purchasing.token} is not set, so goods received in Purchasing are not read.`);
   for (const e of c.approvals.approvers) if (!members.includes(e)) w.push(`approvals.approvers: ${e} is not a member of Inventory.`);
   for (const u of usedUnits) if (!c.units.some((x) => x.code === u)) w.push(`units: ${u} is used by products but is not in the file; it is shown by its code.`);
   return [...new Set(w)];

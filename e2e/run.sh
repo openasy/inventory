@@ -23,7 +23,7 @@ approvals: { adjustments_over: 1000 }
 invoices: { url: http://e2e-inventory-stubs:4100/invoices, token: INVENTORY_INVOICES_TOKEN, every: 1m, warehouse: ist }
 YAML
 chmod -R a+rX "$D/config"
-docker run -d --name e2e-inventory-stubs --network e2e-inventory -p "127.0.0.1:$STUBS:4100" -v "$HERE:/src:ro" -w /src node:26.12.0-trixie-slim node e2e/stubs.ts >/dev/null
+docker run -d --name e2e-inventory-stubs --network e2e-inventory -p "127.0.0.1:$STUBS:4100" -v "$HERE:/src:ro" -w /src node:26.15-trixie-slim node e2e/stubs.ts >/dev/null
 for _ in $(seq 1 30); do docker logs e2e-inventory-stubs 2>&1 | grep -q 'stub products' && break; sleep 1; done
 docker run -d --name e2e-inventory --network e2e-inventory -p "127.0.0.1:$PORT:8080" -e INVENTORY_PUBLIC_URL="http://localhost:$PORT" \
   -e INVENTORY_INVOICES_TOKEN=invoices-token-for-inventory \

@@ -280,10 +280,12 @@ describe("Invoices", () => {
     const links = (await app.as(HAKAN)("GET", "/api/v1/integrations")).body.invoices;
     expect(links).toMatchObject({ configured: true, after: 3, unmatched: [{ code: "GHOST", quantity: -2 }] });
     expect(app.fakes.calls("invoices").map((c) => c.query)).toContain("?after=0&limit=500");
-    // The product is added; the next read applies the line once.
+    // The product is added; the next round, a read and a retry, applies the line once.
     await app.as(FATMA)("POST", "/api/v1/items", { sku: "GHOST", name: "Ghost" });
-    await app.x.syncInvoices();
-    await app.x.syncInvoices();
+    for (let i = 0; i < 2; i++) {
+      await app.x.syncInvoices();
+      app.x.retryUnmatched();
+    }
     expect((await app.as(HAKAN)("GET", "/api/v1/items/GHOST")).body.onHand).toBe(-2);
     expect((await app.as(HAKAN)("GET", "/api/v1/integrations")).body.invoices.unmatched).toEqual([]);
     f.fail.invoices.push(503);
