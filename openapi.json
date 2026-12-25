@@ -1,0 +1,5837 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAsy Inventory",
+    "version": "0.1.0",
+    "description": "Stock by product, warehouse, location and lot, changed only by movements in an append-only ledger: receipts, issues, transfers, adjustments, counts, and sales and returns from Invoices. Quantities are numbers of the product's unit; money is whole kuruş. Every member sees the stock, scans, receives, issues, moves and counts; viewers also see values and reports; editors keep the products and approve counts and adjustments, as do the approvers inventory.yaml names; admins also manage members and tokens.",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    },
+    {
+      "apiToken": []
+    },
+    {
+      "adminToken": []
+    }
+  ],
+  "paths": {
+    "/api/v1/version": {
+      "get": {
+        "operationId": "version",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Product and version",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "products",
+        "tags": [
+          "Product"
+        ],
+        "summary": "The install's other products",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "me",
+        "tags": [
+          "Product"
+        ],
+        "summary": "The caller, the warehouses, units and reasons in the file",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/summary": {
+      "get": {
+        "operationId": "summary",
+        "tags": [
+          "Product"
+        ],
+        "summary": "What is low, waits and expires",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "settings",
+        "tags": [
+          "Product"
+        ],
+        "summary": "inventory.yaml as applied",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/integrations": {
+      "get": {
+        "operationId": "integrations",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Invoices and Purchasing",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Integrations"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/items": {
+      "get": {
+        "operationId": "items",
+        "tags": [
+          "Products"
+        ],
+        "summary": "Products with their stock by warehouse",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the SKU, name, barcode or category.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "A category.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "description": "A product's variants: their group.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "query",
+            "required": false,
+            "description": "With level, the level in this warehouse.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "description": "ok, low or out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "active (default), archived or all.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Item"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "post": {
+        "operationId": "addItem",
+        "tags": [
+          "Products"
+        ],
+        "summary": "Add a product",
+        "description": "A SKU is one product, or one variant of a product with its group and attributes. A GTIN barcode's check digit is checked.\n\nNeeds the editor role.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/items/{id}": {
+      "get": {
+        "operationId": "item",
+        "tags": [
+          "Products"
+        ],
+        "summary": "A product: its stock by place and lot, lots, last movements and variants",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The product's id, SKU or barcode.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "patch": {
+        "operationId": "changeItem",
+        "tags": [
+          "Products"
+        ],
+        "summary": "Change a product",
+        "description": "The SKU, unit and tracking of a product that has moved do not change. packs and reorder replace the lists.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The product's id, SKU or barcode.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      },
+      "delete": {
+        "operationId": "deleteItem",
+        "tags": [
+          "Products"
+        ],
+        "summary": "Delete a product that never moved",
+        "description": "A product with movements stays in the ledger: archive it with active: false.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The product's id, SKU or barcode.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/lookup": {
+      "get": {
+        "operationId": "lookup",
+        "tags": [
+          "Products"
+        ],
+        "summary": "What a scanned code is",
+        "description": "A product's SKU or barcode, a pack's barcode, a lot or serial number, or a location as warehouse/location.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "What was scanned or typed.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lookup"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/moves": {
+      "get": {
+        "operationId": "moves",
+        "tags": [
+          "Movements"
+        ],
+        "summary": "The ledger, newest first",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "description": "A product's id, SKU or barcode.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "query",
+            "required": false,
+            "description": "In or out of this warehouse.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "One type, or several with commas.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first day, YYYY-MM-DD.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last day, YYYY-MM-DD.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "batch",
+            "in": "query",
+            "required": false,
+            "description": "Movements made together.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "Older than this seq, for the next page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Up to 500; 100 by default.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "post": {
+        "operationId": "move",
+        "tags": [
+          "Movements"
+        ],
+        "summary": "Receive, issue, transfer or adjust",
+        "description": "Stock changes only by a movement. An issue names one of the file's issue reasons, or a reference. Goods leave from the lots that expire first unless lot or serials say which. An adjustment worth more than the file's adjustments_over waits for approval: the answer has the adjustment and no movements. Stock does not go below zero unless the file allows it.\n\nAny member (the user role is enough).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Written, or waiting for approval.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/moves/{id}": {
+      "get": {
+        "operationId": "getMove",
+        "tags": [
+          "Movements"
+        ],
+        "summary": "A movement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The movement.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Move"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/moves/{id}/reverse": {
+      "post": {
+        "operationId": "reverseMove",
+        "tags": [
+          "Movements"
+        ],
+        "summary": "Undo a movement with one that reverses it",
+        "description": "Both stay in the ledger. A sale from Invoices is undone there, by a credit note or cancelling the invoice.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The movement.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reversed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Move"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/adjustments": {
+      "get": {
+        "operationId": "adjustments",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Adjustments, those waiting for approval by default",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "pending (default), approved, rejected, applied or all.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "adjustments"
+                  ],
+                  "properties": {
+                    "adjustments": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Adjustment"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/adjustments/{id}/approve": {
+      "post": {
+        "operationId": "approveAdjustment",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Approve the adjustment: it becomes a movement",
+        "description": "Editors and the approvers in the file. Nobody approves their own.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The adjustment.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adjustment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/adjustments/{id}/reject": {
+      "post": {
+        "operationId": "rejectAdjustment",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Reject the adjustment",
+        "description": "Editors and the approvers in the file. Nobody approves their own. A comment says why.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The adjustment.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "comment"
+                ],
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adjustment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/counts": {
+      "get": {
+        "operationId": "counts",
+        "tags": [
+          "Counts"
+        ],
+        "summary": "Counts, newest first",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "open, submitted, approved or cancelled.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "counts"
+                  ],
+                  "properties": {
+                    "counts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Count"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "post": {
+        "operationId": "startCount",
+        "tags": [
+          "Counts"
+        ],
+        "summary": "Start a count",
+        "description": "full: every product with stock in the warehouse, or the location. cycle: the products due by their ABC class and the file's counts.cycle. partial: the items named, or a category.\n\nAny member (the user role is enough).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "warehouse": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "cycle",
+                      "partial"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/counts/{id}": {
+      "get": {
+        "operationId": "count",
+        "tags": [
+          "Counts"
+        ],
+        "summary": "A count and its lines",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The count's id or number.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "delete": {
+        "operationId": "cancelCount",
+        "tags": [
+          "Counts"
+        ],
+        "summary": "Cancel a count before it is approved",
+        "description": "Who started it, or an editor.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The count's id or number.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Cancelled."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/counts/{id}/lines": {
+      "put": {
+        "operationId": "countLine",
+        "tags": [
+          "Counts"
+        ],
+        "summary": "What was found of a product in a place",
+        "description": "counted is what was found, in the product's unit or a pack's; add: true adds it to what was counted there, as each scan does. A product or lot the count did not list is added. null clears the line.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The count's id or number.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "item",
+                  "counted"
+                ],
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "lot": {
+                    "type": "string"
+                  },
+                  "expires": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-02"
+                    ]
+                  },
+                  "counted": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "add": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/counts/{id}/submit": {
+      "post": {
+        "operationId": "submitCount",
+        "tags": [
+          "Counts"
+        ],
+        "summary": "Send the count for approval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The count's id or number.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/counts/{id}/approve": {
+      "post": {
+        "operationId": "approveCount",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Approve the count: its differences become movements",
+        "description": "Editors and the approvers in the file. Nobody approves their own.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The count.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/counts/{id}/return": {
+      "post": {
+        "operationId": "returnCount",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Send the count back to count again",
+        "description": "Editors and the approvers in the file. Nobody approves their own. A comment says why.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The count.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "comment"
+                ],
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/reports/value": {
+      "get": {
+        "operationId": "valueReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "The stock's value by warehouse, category or product",
+        "parameters": [
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "description": "warehouse (default), category or item.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "query",
+            "required": false,
+            "description": "Only this warehouse.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Value"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/reports/slow": {
+      "get": {
+        "operationId": "slowReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Stock with nothing sold or issued for a while",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "The file's reorder.slow_after by default.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Slow"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/reports/expiring": {
+      "get": {
+        "operationId": "expiringReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Lots in stock that expire soon, or have",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "The file's expiry.warn_before by default.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expiring"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/reports/abc": {
+      "get": {
+        "operationId": "abcReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "ABC classes by what went out in the last year, and the next count",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abc"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/reports/flow": {
+      "get": {
+        "operationId": "flowReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "What came in and went out of each product",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first of this month by default.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Today by default.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/exports/stock": {
+      "get": {
+        "operationId": "exportStock",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "The stock as CSV",
+        "description": "Separated and with decimals as the file's exports say, UTF-8 with a byte order mark.\n\nNeeds the viewer role.",
+        "responses": {
+          "200": {
+            "description": "The CSV.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      }
+    },
+    "/api/v1/exports/moves": {
+      "get": {
+        "operationId": "exportMoves",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "The movements as CSV",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first of this month by default.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Today by default.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The CSV.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/imports": {
+      "post": {
+        "operationId": "importCsv",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Import products and opening stock from CSV",
+        "description": "Columns are found by their headers in English, Turkish or German: sku, name, unit, category, barcode, cost, min, max, tracking, warehouse, location, quantity, lot, expires. A new SKU adds a product; a known one changes the fields given. A quantity is received into the warehouse; a row received before is skipped.\n\nNeeds the editor role.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "csv"
+                ],
+                "properties": {
+                  "csv": {
+                    "type": "string"
+                  },
+                  "filename": {
+                    "type": "string"
+                  },
+                  "dryRun": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      },
+      "get": {
+        "operationId": "imports",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "The last imports",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/receipts": {
+      "post": {
+        "operationId": "receive",
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "For Purchasing: goods that arrived for an order",
+        "description": "Once by external_id: sending the same again answers 200 with the first receipt and existing: true. Each line's unitCost values the stock and becomes the product's cost.\n\nAny member (the user role is enough).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received before.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Received.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/receipts/{id}": {
+      "get": {
+        "operationId": "receipt",
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "A receipt and its movements",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The receipt.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/stock": {
+      "get": {
+        "operationId": "stock",
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "For Purchasing and others: stock by product, warehouse, location and lot",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "query",
+            "required": false,
+            "description": "One product's SKU, id or barcode.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "query",
+            "required": false,
+            "description": "One warehouse.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/reorder": {
+      "get": {
+        "operationId": "reorder",
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "For Purchasing: what is under its minimum, and how much to order",
+        "parameters": [
+          {
+            "name": "warehouse",
+            "in": "query",
+            "required": false,
+            "description": "Only this warehouse's own minimums.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reorder"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "healthz",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Alive",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "readyz",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Ready",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "metrics",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Prometheus metrics",
+        "responses": {
+          "200": {
+            "description": "Metrics.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "openasy_session"
+      },
+      "apiToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API token made under Settings, API tokens."
+      },
+      "adminToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Tests only."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "A problem (RFC 9457).",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable; match on this.",
+            "enum": [
+              "invalid-token",
+              "invalid-json",
+              "invalid-body",
+              "forbidden",
+              "not-found",
+              "conflict",
+              "not-available",
+              "link-failed",
+              "rate-limited",
+              "payload-too-large",
+              "unsupported-media-type",
+              "internal-error",
+              "unauthenticated",
+              "invalid-credentials",
+              "mfa-required",
+              "mfa-setup-required",
+              "cross-site"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "required": [
+          "product",
+          "version"
+        ],
+        "properties": {
+          "product": {
+            "const": "inventory"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ProductList": {
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "file",
+          "yaml",
+          "config"
+        ],
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yaml": {
+            "type": "string"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Integrations": {
+        "type": "object",
+        "required": [
+          "invoices",
+          "purchasing"
+        ],
+        "properties": {
+          "invoices": {
+            "type": "object"
+          },
+          "purchasing": {
+            "type": "object"
+          }
+        }
+      },
+      "Warehouse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "locations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Unit": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "decimals"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "decimals": {
+            "type": "integer"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": [
+          "member",
+          "canApprove",
+          "warehouses",
+          "units",
+          "reasons",
+          "valuation",
+          "negativeStock",
+          "blindCounts",
+          "adjustmentsOver",
+          "today"
+        ],
+        "properties": {
+          "member": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "email",
+              "role"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          },
+          "canApprove": {
+            "type": "boolean",
+            "description": "Whether the caller approves counts and adjustments: an editor, or an approver in the file."
+          },
+          "warehouses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Warehouse"
+            }
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Unit"
+            }
+          },
+          "reasons": {
+            "type": "object",
+            "required": [
+              "adjustment",
+              "issue"
+            ],
+            "properties": {
+              "adjustment": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "issue": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "valuation": {
+            "type": "string",
+            "enum": [
+              "average",
+              "fifo"
+            ]
+          },
+          "negativeStock": {
+            "type": "boolean"
+          },
+          "blindCounts": {
+            "type": "boolean"
+          },
+          "adjustmentsOver": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Adjustments worth more wait for approval; 0 for every one, null for none or below the viewer role."
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "required": [
+          "products",
+          "low",
+          "out",
+          "reorder",
+          "toApprove",
+          "openCounts",
+          "expiring",
+          "unmatched",
+          "value"
+        ],
+        "properties": {
+          "products": {
+            "type": "integer",
+            "description": "Active products."
+          },
+          "low": {
+            "type": "integer",
+            "description": "Under their minimum."
+          },
+          "out": {
+            "type": "integer",
+            "description": "At or below zero, with a minimum or a movement."
+          },
+          "reorder": {
+            "type": "integer",
+            "description": "Lines on the reorder list."
+          },
+          "toApprove": {
+            "type": "integer",
+            "description": "Counts and adjustments the caller may approve."
+          },
+          "openCounts": {
+            "type": "integer"
+          },
+          "expiring": {
+            "type": "integer",
+            "description": "Lots in stock that expire within the file's warn_before, or have."
+          },
+          "unmatched": {
+            "type": "integer",
+            "description": "Lines from Invoices not applied yet."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stock's value."
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "category",
+          "unit",
+          "barcode",
+          "description",
+          "tracking",
+          "expires",
+          "group",
+          "attributes",
+          "packs",
+          "min",
+          "max",
+          "onHand",
+          "level",
+          "warehouses",
+          "cost",
+          "averageCost",
+          "value",
+          "source",
+          "active",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tracking": {
+            "type": "string",
+            "enum": [
+              "none",
+              "lot",
+              "serial"
+            ]
+          },
+          "expires": {
+            "type": "boolean",
+            "description": "Its lots have an expiry date."
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The product the variant belongs to."
+          },
+          "attributes": {
+            "type": "object",
+            "description": "What sets a variant apart, such as { size: M }."
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "unit",
+                "factor",
+                "barcode"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string"
+                },
+                "factor": {
+                  "type": "number",
+                  "description": "Of the product's unit in one."
+                },
+                "barcode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "onHand": {
+            "type": "number",
+            "description": "In all warehouses."
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "low",
+              "out"
+            ],
+            "description": "out at or below zero, low under the minimum."
+          },
+          "warehouses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "warehouse",
+                "onHand",
+                "min",
+                "max",
+                "level"
+              ],
+              "properties": {
+                "warehouse": {
+                  "type": "string"
+                },
+                "onHand": {
+                  "type": "number"
+                },
+                "min": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "max": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "low",
+                    "out"
+                  ],
+                  "description": "out at or below zero, low under the minimum."
+                }
+              }
+            }
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A unit's cost when a receipt names none: the last paid, or as set."
+          },
+          "averageCost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A unit's value now, by the valuation."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In kuruş; null below the viewer role."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "import",
+              "invoices"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ItemDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Item"
+          },
+          {
+            "type": "object",
+            "required": [
+              "stock",
+              "lots",
+              "moves",
+              "class",
+              "counted",
+              "variants"
+            ],
+            "properties": {
+              "stock": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "warehouse",
+                    "location",
+                    "lot",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "warehouse": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lot": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "code",
+                            "expires"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string",
+                              "description": "The lot or serial number."
+                            },
+                            "expires": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "examples": [
+                                    "2026-11-02"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quantity": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "lots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "code",
+                    "expires",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "expires": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "examples": [
+                            "2026-11-02"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quantity": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "moves": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Move"
+                },
+                "description": "The last 20."
+              },
+              "class": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "description": "By what went out in the last year, by value."
+              },
+              "counted": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "warehouse",
+                    "at"
+                  ],
+                  "properties": {
+                    "warehouse": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit",
+                    "attributes",
+                    "onHand"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "attributes": {
+                      "type": "object"
+                    },
+                    "onHand": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ItemInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "description": "A unit in the file; C62 (piece) when left out."
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tracking": {
+            "type": "string",
+            "enum": [
+              "none",
+              "lot",
+              "serial"
+            ]
+          },
+          "expires": {
+            "type": "boolean"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attributes": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "unit",
+                "factor"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string"
+                },
+                "factor": {
+                  "type": "number"
+                },
+                "barcode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "reorder": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "warehouse"
+              ],
+              "properties": {
+                "warehouse": {
+                  "type": "string"
+                },
+                "min": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "max": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Lookup": {
+        "type": "object",
+        "required": [
+          "kind",
+          "item",
+          "pack",
+          "lot",
+          "location"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item",
+              "pack",
+              "lot",
+              "location"
+            ]
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "factor"
+                ],
+                "properties": {
+                  "unit": {
+                    "type": "string"
+                  },
+                  "factor": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lot": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "code",
+                  "expires"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "The lot or serial number."
+                  },
+                  "expires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "warehouse",
+                  "location",
+                  "stock"
+                ],
+                "properties": {
+                  "warehouse": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "stock": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "item",
+                        "lot",
+                        "quantity"
+                      ],
+                      "properties": {
+                        "item": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "sku",
+                            "name",
+                            "unit"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "sku": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+                            }
+                          }
+                        },
+                        "lot": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "code",
+                                "expires"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "code": {
+                                  "type": "string",
+                                  "description": "The lot or serial number."
+                                },
+                                "expires": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date",
+                                      "examples": [
+                                        "2026-11-02"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quantity": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Move": {
+        "type": "object",
+        "required": [
+          "id",
+          "seq",
+          "batch",
+          "type",
+          "item",
+          "lot",
+          "from",
+          "to",
+          "quantity",
+          "value",
+          "reason",
+          "reference",
+          "partner",
+          "note",
+          "source",
+          "reverses",
+          "reversedBy",
+          "by",
+          "date",
+          "at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer",
+            "description": "Its place in the ledger."
+          },
+          "batch": {
+            "type": "string",
+            "description": "Movements made together share it."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "issue",
+              "transfer",
+              "adjustment",
+              "count",
+              "sale",
+              "return"
+            ]
+          },
+          "item": {
+            "type": "object",
+            "required": [
+              "id",
+              "sku",
+              "name",
+              "unit"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string",
+                "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+              }
+            }
+          },
+          "lot": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "code",
+                  "expires"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "The lot or serial number."
+                  },
+                  "expires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "warehouse",
+                  "location"
+                ],
+                "properties": {
+                  "warehouse": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it left; null for goods coming in."
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "warehouse",
+                  "location"
+                ],
+                "properties": {
+                  "warehouse": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it went; null for goods going out."
+          },
+          "quantity": {
+            "type": "number",
+            "description": "In the product's unit; up to as many decimal places as the unit takes."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the goods were worth as they moved."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An order, invoice or count number."
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The supplier or customer."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "scan",
+              "purchasing",
+              "invoices",
+              "import",
+              "count",
+              "approval"
+            ]
+          },
+          "reverses": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The movement this one undoes."
+          },
+          "reversedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MoveList": {
+        "type": "object",
+        "required": [
+          "moves",
+          "more"
+        ],
+        "properties": {
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Move"
+            }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Ask again with before=<the last seq>."
+          }
+        }
+      },
+      "MoveInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "item",
+          "quantity"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "issue",
+              "transfer",
+              "adjustment"
+            ]
+          },
+          "item": {
+            "type": "string",
+            "description": "The product's id, SKU or barcode."
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Above 0; an adjustment's is below 0 to take away."
+          },
+          "unit": {
+            "type": "string",
+            "description": "One of the product's packs, such as BX."
+          },
+          "warehouse": {
+            "type": "string",
+            "description": "The file's first when left out."
+          },
+          "location": {
+            "type": "string"
+          },
+          "to": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "warehouse": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              }
+            }
+          },
+          "lot": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "serials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unitCost": {
+            "type": "integer",
+            "description": "For a receipt, in kuruş a unit."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Needed for an issue and an adjustment: one of the file's reasons."
+          },
+          "reference": {
+            "type": "string"
+          },
+          "partner": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "scanned": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MoveResult": {
+        "type": "object",
+        "required": [
+          "batch",
+          "moves",
+          "adjustment"
+        ],
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Move"
+            }
+          },
+          "adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Adjustment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For an adjustment: applied, or pending approval with no movements yet."
+          }
+        }
+      },
+      "Adjustment": {
+        "type": "object",
+        "required": [
+          "id",
+          "item",
+          "warehouse",
+          "location",
+          "lot",
+          "quantity",
+          "value",
+          "reason",
+          "note",
+          "state",
+          "by",
+          "at",
+          "decidedBy",
+          "decidedAt",
+          "comment",
+          "batch",
+          "canDecide"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "type": "object",
+            "required": [
+              "id",
+              "sku",
+              "name",
+              "unit"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string",
+                "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+              }
+            }
+          },
+          "warehouse": {
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lot": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "code",
+                  "expires"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "The lot or serial number."
+                  },
+                  "expires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Below 0 takes away."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In kuruş; null below the viewer role."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "applied"
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "batch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canDecide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Count": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "warehouse",
+          "location",
+          "kind",
+          "state",
+          "blind",
+          "note",
+          "by",
+          "at",
+          "submittedBy",
+          "submittedAt",
+          "decidedBy",
+          "decidedAt",
+          "comment",
+          "lines",
+          "counted",
+          "differences",
+          "value",
+          "canDecide"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "warehouse": {
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "full",
+              "cycle",
+              "partial"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "submitted",
+              "approved",
+              "cancelled"
+            ]
+          },
+          "blind": {
+            "type": "boolean",
+            "description": "Counters do not see what the stock says while it is open."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it was sent back, or the approver's note."
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "counted": {
+            "type": "integer"
+          },
+          "differences": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null while a blind count is open, below the approvers."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the differences."
+          },
+          "canDecide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CountDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Count"
+          },
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "item",
+                    "location",
+                    "lot",
+                    "expected",
+                    "counted",
+                    "difference",
+                    "value",
+                    "by",
+                    "at"
+                  ],
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "sku",
+                        "name",
+                        "unit",
+                        "barcode",
+                        "tracking"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "sku": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "string"
+                        },
+                        "barcode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "tracking": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "lot",
+                            "serial"
+                          ]
+                        }
+                      }
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lot": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "code",
+                            "expires"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string",
+                              "description": "The lot or serial number."
+                            },
+                            "expires": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "examples": [
+                                    "2026-11-02"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expected": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The stock when the line was counted; null while a blind count is open."
+                    },
+                    "counted": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "difference": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "In kuruş; null below the viewer role."
+                    },
+                    "by": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "required": [
+          "id",
+          "externalId",
+          "warehouse",
+          "reference",
+          "supplier",
+          "date",
+          "at",
+          "moves",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "externalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warehouse": {
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Move"
+            }
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In kuruş; null below the viewer role."
+          }
+        }
+      },
+      "ReceiptResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          {
+            "type": "object",
+            "required": [
+              "existing"
+            ],
+            "properties": {
+              "existing": {
+                "type": "boolean",
+                "description": "true when this external_id was received before."
+              }
+            }
+          }
+        ]
+      },
+      "ReceiptInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lines"
+        ],
+        "properties": {
+          "external_id": {
+            "type": "string",
+            "description": "Purchasing's id of the delivery: the same is taken once."
+          },
+          "warehouse": {
+            "type": "string",
+            "description": "The file's first when left out."
+          },
+          "reference": {
+            "type": "string",
+            "description": "The purchase order's number."
+          },
+          "supplier": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "quantity"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "description": "The product's SKU, id or barcode; item is the same."
+                },
+                "item": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number",
+                  "description": "In the product's unit, or in unit when it is one of its packs."
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "A pack the product comes in, such as BX; its own unit when left out."
+                },
+                "unitCost": {
+                  "type": "integer",
+                  "description": "Kuruş a unit of the product paid; the product's cost now when left out."
+                },
+                "lot": {
+                  "type": "string",
+                  "description": "For products tracked by lot."
+                },
+                "expires": {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-11-02"
+                  ]
+                },
+                "serials": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "For products tracked by serial number: one for each unit."
+                },
+                "location": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Stock": {
+        "type": "object",
+        "required": [
+          "stock"
+        ],
+        "properties": {
+          "stock": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "warehouse",
+                "location",
+                "lot",
+                "quantity",
+                "value"
+              ],
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+                    }
+                  }
+                },
+                "warehouse": {
+                  "type": "string"
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lot": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "code",
+                        "expires"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "description": "The lot or serial number."
+                        },
+                        "expires": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date",
+                              "examples": [
+                                "2026-11-02"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                }
+              }
+            }
+          }
+        }
+      },
+      "Reorder": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "warehouse",
+                "onHand",
+                "min",
+                "max",
+                "suggested",
+                "level",
+                "unitCost",
+                "lastReceived"
+              ],
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit",
+                    "category"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "warehouse": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "null for the product's own minimum over all warehouses."
+                },
+                "onHand": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "suggested": {
+                  "type": "number",
+                  "description": "What brings it to its maximum, or back to its minimum without one."
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "low",
+                    "out"
+                  ],
+                  "description": "out at or below zero, low under the minimum."
+                },
+                "unitCost": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                },
+                "lastReceived": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-11-02"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Value": {
+        "type": "object",
+        "required": [
+          "by",
+          "valuation",
+          "total",
+          "rows"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "warehouse",
+              "category",
+              "item"
+            ]
+          },
+          "valuation": {
+            "type": "string",
+            "enum": [
+              "average",
+              "fifo"
+            ]
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label",
+                "quantity",
+                "value",
+                "items"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "value": {
+                  "type": "integer"
+                },
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Slow": {
+        "type": "object",
+        "required": [
+          "days",
+          "items"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "onHand",
+                "value",
+                "lastOut",
+                "lastIn"
+              ],
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+                    }
+                  }
+                },
+                "onHand": {
+                  "type": "number"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                },
+                "lastOut": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-11-02"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastIn": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-11-02"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Expiring": {
+        "type": "object",
+        "required": [
+          "days",
+          "lots"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "lots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "lot",
+                "warehouse",
+                "location",
+                "quantity",
+                "value",
+                "expired"
+              ],
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+                    }
+                  }
+                },
+                "lot": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "code",
+                    "expires"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The lot or serial number."
+                    },
+                    "expires": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "examples": [
+                            "2026-11-02"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "warehouse": {
+                  "type": "string"
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                },
+                "expired": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Abc": {
+        "type": "object",
+        "required": [
+          "cycle",
+          "classes",
+          "items"
+        ],
+        "properties": {
+          "cycle": {
+            "type": "object",
+            "required": [
+              "a",
+              "b",
+              "c"
+            ],
+            "properties": {
+              "a": {
+                "type": "integer"
+              },
+              "b": {
+                "type": "integer"
+              },
+              "c": {
+                "type": "integer"
+              }
+            }
+          },
+          "classes": {
+            "type": "object",
+            "required": [
+              "a",
+              "b",
+              "c"
+            ],
+            "properties": {
+              "a": {
+                "type": "integer"
+              },
+              "b": {
+                "type": "integer"
+              },
+              "c": {
+                "type": "integer"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "class",
+                "outValue",
+                "share",
+                "onHand",
+                "lastCounted",
+                "nextCount"
+              ],
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+                    }
+                  }
+                },
+                "class": {
+                  "type": "string",
+                  "enum": [
+                    "a",
+                    "b",
+                    "c"
+                  ]
+                },
+                "outValue": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                },
+                "share": {
+                  "type": "number",
+                  "description": "Percent of what went out, by value."
+                },
+                "onHand": {
+                  "type": "number"
+                },
+                "lastCounted": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextCount": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-11-02"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Flow": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "types",
+          "items"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "moves",
+                "value"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "receipt",
+                    "issue",
+                    "transfer",
+                    "adjustment",
+                    "count",
+                    "sale",
+                    "return"
+                  ]
+                },
+                "moves": {
+                  "type": "integer"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "in",
+                "out",
+                "inValue",
+                "outValue"
+              ],
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sku",
+                    "name",
+                    "unit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "A UN/ECE Rec. 20 unit code, such as C62 (piece) or KGM."
+                    }
+                  }
+                },
+                "in": {
+                  "type": "number"
+                },
+                "out": {
+                  "type": "number"
+                },
+                "inValue": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                },
+                "outValue": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "In kuruş; null below the viewer role."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ImportResult": {
+        "type": "object",
+        "required": [
+          "dryRun",
+          "added",
+          "changed",
+          "stocked",
+          "duplicates",
+          "skipped",
+          "problems"
+        ],
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "added": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "integer"
+          },
+          "stocked": {
+            "type": "integer",
+            "description": "Rows whose quantity was received."
+          },
+          "duplicates": {
+            "type": "integer",
+            "description": "Rows received before, skipped."
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "line",
+                "error"
+              ],
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ImportList": {
+        "type": "object",
+        "required": [
+          "imports"
+        ],
+        "properties": {
+          "imports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "filename",
+                "by",
+                "at",
+                "added",
+                "changed",
+                "stocked",
+                "skipped"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "filename": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "added": {
+                  "type": "integer"
+                },
+                "changed": {
+                  "type": "integer"
+                },
+                "stocked": {
+                  "type": "integer"
+                },
+                "skipped": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

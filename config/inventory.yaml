@@ -1,0 +1,57 @@
+# Inventory's settings. This file is the only place they are changed; a change is picked up within a minute, and a file
+# with a mistake leaves the last good one in place. Products, stock, movements and counts are kept in the UI.
+time_zone: Europe/Istanbul
+
+# The units products are counted in, by their UN/ECE Rec. 20 code (what Invoices writes on its lines), and how many
+# decimal places a quantity in each takes.
+units:
+  C62: { name: piece }
+  KGM: { name: kg, decimals: 3 }
+  LTR: { name: litre, decimals: 3 }
+  MTR: { name: metre, decimals: 2 }
+  SET: { name: set }
+  BX: { name: box }
+
+# Warehouses and their locations (shelves, bins). The first is where receipts and sales go when they name none.
+warehouses:
+  ist: { name: Istanbul, locations: [A-01, A-02, A-03, B-01, B-02] }
+  ank: { name: Ankara, locations: [R-1, R-2] }
+
+# How stock is valued: average (weighted average cost) or fifo (first in, first out). A change revalues from then on.
+valuation: average
+
+# Whether a movement by hand may take stock below zero. Sales from Invoices are recorded even then, and shown.
+negative_stock: false
+
+# The reasons people choose when they adjust stock or take it out by hand.
+reasons:
+  adjustment: [Damaged, Lost, Found, Expired, Correction]
+  issue: [Internal use, Sample, Scrap]
+
+# A count's differences always wait for a manager. Adjustments by hand wait too when they are worth more than
+# adjustments_over (in TRY; 0 for every one, none for none). Editors approve, and the members listed here; nobody
+# approves their own.
+approvals:
+  adjustments_over: 2500
+  approvers: [depo@example.com]
+
+# blind: counters do not see what the stock says. cycle: how often a product is counted, by its class (A: the products
+# that make up 80% of what goes out in a year, by value; B: the next 15%; C: the rest).
+counts:
+  blind: true
+  cycle: { a: 30d, b: 90d, c: 180d }
+
+# A product with stock and nothing out for this long is slow; lots that expire within warn_before are shown.
+reorder: { slow_after: 90d }
+expiry: { warn_before: 30d }
+
+# The CSV export: Excel in Turkish reads ; and ,
+exports: { separator: ";", decimal: "," }
+
+# Sales and returns from Invoices: goods on issued invoices leave the warehouse, credit notes bring them back. With
+# catalog: true, Invoices' products marked as stock are added here by their code.
+# invoices: { url: http://invoices:8080, token: INVENTORY_INVOICES_TOKEN, every: 5m, warehouse: ist, catalog: true }
+
+# Goods received in Purchasing, from its feed, into this warehouse (and location). Each line once; a line whose SKU or
+# unit is not known here waits on the Integrations page until it is.
+# purchasing: { url: http://purchasing:8080, token: INVENTORY_PURCHASING_TOKEN, every: 5m, warehouse: ist, location: A-01 }

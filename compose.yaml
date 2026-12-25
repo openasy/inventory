@@ -1,0 +1,40 @@
+# Inventory. The units, warehouses and locations, valuation, reasons, approvals, counts and the link to Invoices are in
+# inventory.yaml; products, stock, movements and counts are kept in the UI.
+#
+#   openssl rand -hex 32 > openasy-kek   # the product's key: sign-in secrets (ADR 0021). Keep it with your backups
+#   docker compose up -d
+#   docker compose logs inventory | grep 'no owner yet'   # the one-time link that creates the owner account
+services:
+  inventory:
+    image: ghcr.io/openasy/inventory:0.1.0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    ports:
+      - "127.0.0.1:8080:8080" # API; put a TLS proxy in front. The camera scans only over HTTPS
+    volumes:
+      - inventory-data:/data # SQLite database: products, stock, the ledger and counts
+      - ./config:/config:ro # inventory.yaml; mount the folder so an editor's save reaches it
+    secrets:
+      - openasy-kek # mounted at /run/secrets/openasy-kek
+    environment:
+      # The address people open Inventory at.
+      INVENTORY_PUBLIC_URL: ${INVENTORY_PUBLIC_URL:-http://localhost:8080}
+      INVENTORY_CONFIG: /config/inventory.yaml
+      # The secret inventory.yaml names, never written in the file itself:
+      # INVENTORY_INVOICES_TOKEN: ${INVENTORY_INVOICES_TOKEN} # an Invoices token with the viewer role: sales, the catalog
+      # Sign in with your identity provider (OIDC), see the README:
+      # OPENASY_OIDC_ISSUER: https://login.example.com
+      # OPENASY_OIDC_CLIENT_ID: inventory
+      # OPENASY_OIDC_CLIENT_SECRET: ${OPENASY_OIDC_CLIENT_SECRET}
+      # OPENASY_OIDC_DEFAULT_ROLE: user   # everyone who signs in sees the stock, scans and counts
+      # OPENASY_ACCESS: /config/access.yaml   # roles from the install's access file (ADR 0074)
+
+volumes:
+  inventory-data:
+
+secrets:
+  openasy-kek:
+    file: ./openasy-kek

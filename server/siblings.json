@@ -1,0 +1,278 @@
+{
+  "invoices": {
+    "version": "0.1.1",
+    "operations": {
+      "GET /api/v1/stock-movements": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockMovements"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "GET /api/v1/catalog": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "StockMovements": {
+          "type": "object",
+          "required": [
+            "movements",
+            "next"
+          ],
+          "properties": {
+            "movements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "seq",
+                  "invoice",
+                  "number",
+                  "product",
+                  "code",
+                  "quantity",
+                  "unit",
+                  "date",
+                  "at"
+                ],
+                "properties": {
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "invoice": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "product": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "Below 0 left the stock (an invoice); above 0 came back (a credit note, a cancelled or rejected invoice)."
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-09"
+                    ]
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "next": {
+              "type": "integer",
+              "description": "Ask again with after=next."
+            }
+          }
+        },
+        "Problem": {
+          "type": "object",
+          "required": [
+            "type",
+            "title",
+            "status",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "code": {
+              "type": "string",
+              "description": "Stable; match on this.",
+              "enum": [
+                "invalid-token",
+                "invalid-json",
+                "invalid-body",
+                "forbidden",
+                "not-found",
+                "conflict",
+                "not-linked",
+                "link-failed",
+                "rate-limited",
+                "payload-too-large",
+                "internal-error",
+                "unauthenticated",
+                "invalid-credentials",
+                "mfa-required",
+                "mfa-setup-required",
+                "cross-site"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        },
+        "CatalogList": {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CatalogItem"
+              }
+            }
+          }
+        },
+        "CatalogItem": {
+          "type": "object",
+          "required": [
+            "id",
+            "code",
+            "name",
+            "unit",
+            "unitPrice",
+            "currency",
+            "kdvRate",
+            "withholding",
+            "exemption",
+            "stock",
+            "active",
+            "createdAt",
+            "updatedAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string",
+              "description": "A UN/ECE Rec. 20 code: C62 piece, HUR hour, DAY, MON month, ANN year, KGM, LTR, MTR, MTK, MTQ, KWH, SET."
+            },
+            "unitPrice": {
+              "type": "integer",
+              "description": "Minor units of the currency: kuruş for TRY. 4500050 is 45.000,50 TL."
+            },
+            "currency": {
+              "type": "string"
+            },
+            "kdvRate": {
+              "type": "integer"
+            },
+            "withholding": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "A withholding (tevkifat) code, such as 602 or 624."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exemption": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "A KDV exemption code, needed with 0% KDV, such as 301 or 351."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stock": {
+              "type": "boolean",
+              "description": "Goods Inventory counts: issuing moves them out of the stock."
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "responses": {
+        "Problem": {
+          "description": "A problem (RFC 9457).",
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
