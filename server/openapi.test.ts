@@ -99,7 +99,8 @@ describe("the other products' contracts", () => {
       expect(copy[product], `${product}: run node scripts/siblings.ts`).toEqual(extract(read(product), calls));
   });
 
-  it("Invoices' sales were read in order and what did not match waits", () => {
+  it("Invoices' sales and Purchasing's receipts were read in order", () => {
+    expect(app.fakes.calls("purchasing").map((c) => `${c.path}${c.query}`)).toEqual(["/api/v1/received?after=0&kind=stock&limit=500"]);
     expect(app.fakes.calls("invoices").map((c) => `${c.path}${c.query}`)).toEqual(["/api/v1/catalog", "/api/v1/stock-movements?after=0&limit=500"]);
   });
 });

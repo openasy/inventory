@@ -275,7 +275,7 @@ export function createApp({
     { method: "POST", path: `${P}/imports`, auth: "editor", limit: 9 * 1024 * 1024, handle: async ({ who, body }) => reports.importCsv(who, await body()) },
     { method: "GET", path: `${P}/imports`, auth: "viewer", handle: () => ({ imports: reports.listImports() }) },
 
-    // What other products call: Purchasing sends what arrived, and reads the stock and what to order.
+    // What other tools call: they send what arrived, and read the stock and what to order. (Purchasing is read, see links.ts.)
     {
       method: "POST",
       path: `${P}/receipts`,

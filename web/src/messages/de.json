@@ -45,7 +45,7 @@
     "signin": "Anmeldung",
     "signinDetail": "Wie sich Personen anmelden: Passwörter und Identitätsanbieter mit OIDC.",
     "tokens": "API-Tokens",
-    "tokensDetail": "Tokens für Skripte und andere Produkte, jeweils mit einer Rolle und einem Ablaufdatum. Purchasing braucht eines mit der Rolle Mitglied oder höher, um Wareneingänge zu senden.",
+    "tokensDetail": "Tokens für Skripte und andere Produkte, jeweils mit einer Rolle und einem Ablaufdatum. Die Rolle Mitglied genügt, um den Bestand zu lesen und Wareneingänge zu senden.",
     "adminsOnly": "Nur Admins sehen das",
     "askAnAdmin": "Fragen Sie einen Admin von Inventory.",
     "signOut": "Abmelden",
@@ -148,7 +148,7 @@
     "restored": "{{name}} ist wieder in den Listen.",
     "saved": "Gespeichert.",
     "underMin": "Unter dem Mindestbestand von {{min}}",
-    "underMinDetail": "Er steht auf der Nachbestellliste, die Purchasing liest.",
+    "underMinDetail": "Er steht auf der Nachbestellliste.",
     "averageCost": "Stückwert",
     "minMax": "Mindest- – Höchstbestand",
     "byPlace": "Bestand nach Ort",
@@ -337,7 +337,7 @@
   },
   "reorder": {
     "title": "Nachbestellen",
-    "description": "Artikel unter ihrem Mindestbestand, mit der Menge, die sie auf den Höchstbestand bringt. Purchasing liest diese Liste.",
+    "description": "Artikel unter ihrem Mindestbestand, mit der Menge, die sie auf den Höchstbestand bringt.",
     "download": "CSV herunterladen",
     "overall": "Alle Lager",
     "all": "Alle Lager",
@@ -350,7 +350,7 @@
     "lastReceived": "Letzter Zugang",
     "none": "Nichts liegt unter seinem Mindestbestand",
     "noneDetail": "Artikel mit einem Mindestbestand erscheinen hier, wenn ihr Bestand darunter fällt.",
-    "purchasing": "Purchasing liest GET /api/v1/reorder und sendet, was ankommt, mit POST /api/v1/receipts."
+    "purchasing": "Ihr Einkaufswerkzeug kann diese Liste mit GET /api/v1/reorder lesen."
   },
   "reports": {
     "title": "Berichte",
@@ -431,9 +431,9 @@
   },
   "integrations": {
     "title": "Integrationen",
-    "description": "Verkäufe aus Invoices nehmen Ware aus dem Bestand; Purchasing sendet, was ankommt, und liest, was zu bestellen ist.",
+    "description": "Verkäufe aus Invoices nehmen Ware aus dem Bestand; was Purchasing erhält, kommt hinein.",
     "invoices": "Ware auf ausgestellten Rechnungen verlässt den Bestand; Gutschriften und stornierte Rechnungen bringen sie zurück.",
-    "purchasing": "Purchasing sendet jede Lieferung einmal und liest die Nachbestellliste und den Bestand.",
+    "purchasing": "Ware, die zu seinen Bestellungen eingeht, kommt in den Bestand, jede Lieferung einmal.",
     "state": {
       "ok": "Funktioniert",
       "failing": "Schlägt fehl",
@@ -442,14 +442,18 @@
     },
     "sales": "{{count}} Rechnungszeilen übernommen, aus {{warehouse}}",
     "okAt": "Zuletzt gelesen {{when}}",
-    "receipts": "{{count}} Wareneingänge, der letzte {{when}}",
-    "noReceipts": "Noch nichts von Purchasing eingegangen.",
+    "noReceipts": "Dort ist noch nichts eingegangen.",
     "reference": "Die API-Referenz",
-    "unmatched": "Noch nicht übernommene Rechnungszeilen",
-    "unmatchedDetail": "Ihr Artikel oder ihre Einheit ist hier nicht bekannt. Legen Sie den Artikel mit dieser Artikelnummer an oder die Einheit als Packung; beim nächsten Lesen werden sie übernommen.",
-    "unmatchedCallout_one": "{{count}} Zeile aus Invoices wartet auf ihren Artikel: siehe Integrationen.",
-    "unmatchedCallout_other": "{{count}} Zeilen aus Invoices warten auf ihren Artikel: siehe Integrationen.",
-    "why": "Warum"
+    "unmatched": "Noch nicht übernommene Zeilen",
+    "unmatchedDetail": "Ihr Artikel oder ihre Einheit ist hier nicht bekannt, oder das Datum der Charge fehlt. Beheben Sie das; beim nächsten Lesen werden sie übernommen.",
+    "unmatchedCallout_one": "{{count}} Zeile aus einem anderen Produkt wartet: siehe Integrationen.",
+    "unmatchedCallout_other": "{{count}} Zeilen aus anderen Produkten warten: siehe Integrationen.",
+    "why": "Warum",
+    "other": "Andere Werkzeuge",
+    "otherDetail": "Senden eine Lieferung, einmal je external_id, und lesen den Bestand und was zu bestellen ist.",
+    "from": "Von",
+    "receipts_one": "{{count}} Wareneingang, der letzte {{when}}",
+    "receipts_other": "{{count}} Wareneingänge, der letzte {{when}}"
   },
   "settings": {
     "title": "Einstellungen",
@@ -491,7 +495,8 @@
     "expiry": "Ablaufend innerhalb",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
-    "invoicesOn": "Alle {{minutes}} Minuten gelesen, aus {{warehouse}}",
-    "off": "Nicht verbunden"
+    "invoicesOn": "Alle {{minutes}} Min., aus {{warehouse}}",
+    "off": "Nicht verbunden",
+    "purchasingOn": "Alle {{minutes}} Min., in {{warehouse}}"
   }
 }

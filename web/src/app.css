@@ -100,3 +100,19 @@
     border-color: transparent;
   }
 }
+
+/* A file picker that looks like a button shows its focus on the label. */
+.iv-file:focus-within {
+  outline: 2px solid var(--oa-accent);
+  outline-offset: 1px;
+}
+
+p.iv-gap {
+  margin-bottom: 8px;
+}
+
+/* A row of choices wider than a phone scrolls by itself. */
+.iv-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}

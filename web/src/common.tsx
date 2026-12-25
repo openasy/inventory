@@ -142,7 +142,7 @@ export const MOVE_TONE: Record<MoveType, Tone> = {
 /** A file input styled as a button. */
 export function FileButton({ label, accept, onFile, icon }: { label: string; accept: string; onFile: (f: File) => void; icon: ReactNode }) {
   return (
-    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-sm font-medium text-fg hover:bg-subtle focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">
+    <label className="iv-file inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-sm font-medium text-fg hover:bg-subtle">
       <span aria-hidden className="iv-icon">
         {icon}
       </span>

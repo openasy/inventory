@@ -1,4 +1,4 @@
-// Starts the app on a random port for tests, with a fake of Invoices, and a token for each member so a test calls the
+// Starts the app on a random port for tests, with a fake of Invoices and Purchasing, and a token for each member so a test calls the
 // API as that person.
 import { createServer, type RequestListener, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -46,8 +46,11 @@ reorder: { slow_after: 90d }
 expiry: { warn_before: 30d }
 `;
 
-/** The settings with Invoices linked; FAKES is the fake's address. */
-export const LINKED = SETTINGS + "invoices: { url: FAKES/invoices, token: INVOICES_TOKEN, every: 5m, warehouse: ist, catalog: true }\n";
+/** The settings with Invoices and Purchasing linked; FAKES is the fake's address. */
+export const LINKED =
+  SETTINGS +
+  "invoices: { url: FAKES/invoices, token: INVOICES_TOKEN, every: 5m, warehouse: ist, catalog: true }\n" +
+  "purchasing: { url: FAKES/purchasing, token: PURCHASING_TOKEN, every: 5m, warehouse: ist, location: A-01 }\n";
 
 /** A clock the test moves by hand: Monday 2 November 2026, 09:00 in Istanbul. */
 export function fakeClock(start = Date.parse("2026-11-02T06:00:00Z")) {
@@ -73,7 +76,7 @@ export async function startApp(opts: Partial<AppOptions> & { version?: string; s
       m.role,
       new Date().toISOString(),
     );
-  const x = createInventory(db, { env: { INVOICES_TOKEN: TOKENS.invoices }, clock });
+  const x = createInventory(db, { env: { INVOICES_TOKEN: TOKENS.invoices, PURCHASING_TOKEN: TOKENS.purchasing }, clock });
   const text = settings.replaceAll("FAKES", fakes.base);
   x.setConfig(parseConfig(text), text);
   const reports = createReports(x);

@@ -394,12 +394,14 @@ export function MovesPage(ctx: Ctx) {
       {note && <Notice tone={note.tone}>{note.text}</Notice>}
       <div className="mb-2.5">
         <FilterBar>
-          <SegmentedControl
-            label={t("moves.type")}
-            value={filter}
-            onChange={setFilter}
-            options={Object.keys(FILTERS).map((k) => ({ value: k, label: t(`moves.filter.${k as "all"}`) }))}
-          />
+          <div className="iv-scroll">
+            <SegmentedControl
+              label={t("moves.type")}
+              value={filter}
+              onChange={setFilter}
+              options={Object.keys(FILTERS).map((k) => ({ value: k, label: t(`moves.filter.${k as "all"}`) }))}
+            />
+          </div>
           <SegmentedControl
             label={t("stock.warehouse")}
             value={wh}

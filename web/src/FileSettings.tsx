@@ -49,11 +49,11 @@ export function FileSettingsPage({
         {t("settings.readOnlyDetail")}
       </Callout>
       {problems}
-      <div className="tm-halves grid gap-2.5">
+      <div className="iv-halves grid gap-2.5">
         <div className="flex min-w-0 flex-col gap-2.5">
           {groups.map((g) => (
             <Panel key={g.title} title={g.title} description={g.description} aria-label={g.title}>
-              <dl className="tm-settings-list grid gap-x-3 gap-y-2 text-xs">
+              <dl className="iv-settings-list grid gap-x-3 gap-y-2 text-xs">
                 {g.items.map((i) => (
                   <div key={i.path} className="contents">
                     <dt className="flex flex-col text-fg-muted">
@@ -75,7 +75,7 @@ export function FileSettingsPage({
         >
           <pre
             aria-label={t("settings.yamlLabel", { file })}
-            className="tm-code m-0 overflow-x-auto rounded-md bg-canvas px-2.5 py-2 font-mono text-2xs leading-relaxed text-fg"
+            className="iv-code m-0 overflow-x-auto rounded-md bg-canvas px-2.5 py-2 font-mono text-2xs leading-relaxed text-fg"
           >
             {yaml}
           </pre>

@@ -45,7 +45,7 @@
     "signin": "Oturum açma",
     "signinDetail": "Kişilerin nasıl oturum açtığı: parolalar ve OIDC ile kimlik sağlayıcılar.",
     "tokens": "API anahtarları",
-    "tokensDetail": "Betikler ve diğer ürünler için anahtarlar; her birinin bir rolü ve bitiş tarihi var. Purchasing'in mal kabulü gönderebilmesi için üye rolünde ya da daha yüksek bir anahtar gerekir.",
+    "tokensDetail": "Betikler ve diğer ürünler için anahtarlar; her birinin bir rolü ve bitiş tarihi var. Stoğu okumak ve mal kabulü göndermek için üye rolü yeter.",
     "adminsOnly": "Bunu yalnızca yöneticiler görür",
     "askAnAdmin": "Inventory'nin bir yöneticisine sorun.",
     "signOut": "Oturumu kapat",
@@ -148,7 +148,7 @@
     "restored": "{{name}} yeniden listelerde.",
     "saved": "Kaydedildi.",
     "underMin": "Asgari {{min}} miktarının altında",
-    "underMinDetail": "Purchasing'in okuduğu sipariş önerisi listesinde.",
+    "underMinDetail": "Sipariş önerisi listesinde.",
     "averageCost": "Birim değer",
     "minMax": "Asgari – azami",
     "byPlace": "Yere göre stok",
@@ -337,7 +337,7 @@
   },
   "reorder": {
     "title": "Sipariş önerisi",
-    "description": "Asgarisinin altındaki ürünler ve onları azamiye getiren miktar. Purchasing bu listeyi okur.",
+    "description": "Asgarisinin altındaki ürünler ve onları azamiye getiren miktar.",
     "download": "CSV indir",
     "overall": "Tüm depolar",
     "all": "Tüm depolar",
@@ -350,7 +350,7 @@
     "lastReceived": "Son giriş",
     "none": "Asgarisinin altında ürün yok",
     "noneDetail": "Asgarisi olan ürünler stokları onun altına düşünce burada görünür.",
-    "purchasing": "Purchasing GET /api/v1/reorder okur ve gelen malı POST /api/v1/receipts ile gönderir."
+    "purchasing": "Satın alma aracınız bu listeyi GET /api/v1/reorder ile okuyabilir."
   },
   "reports": {
     "title": "Raporlar",
@@ -431,9 +431,9 @@
   },
   "integrations": {
     "title": "Entegrasyonlar",
-    "description": "Invoices'taki satışlar malı stoktan çıkarır; Purchasing geleni gönderir ve neyin sipariş edileceğini okur.",
+    "description": "Invoices'taki satışlar malı stoktan çıkarır; Purchasing'de teslim alınan stoğa girer.",
     "invoices": "Kesilen faturalardaki mallar stoktan çıkar; iade faturaları ve iptal edilen faturalar onları geri getirir.",
-    "purchasing": "Purchasing her teslimatı bir kez gönderir, sipariş önerisini ve stoğu okur.",
+    "purchasing": "Siparişlerine karşı teslim alınan mallar stoğa girer; her teslimat bir kez.",
     "state": {
       "ok": "Çalışıyor",
       "failing": "Hata veriyor",
@@ -442,14 +442,18 @@
     },
     "sales": "{{count}} fatura satırı alındı, {{warehouse}} deposundan",
     "okAt": "Son okuma {{when}}",
-    "receipts": "{{count}} mal kabul, sonuncusu {{when}}",
-    "noReceipts": "Purchasing'den henüz bir şey alınmadı.",
+    "noReceipts": "Orada henüz bir şey teslim alınmadı.",
     "reference": "API başvurusu",
-    "unmatched": "Henüz uygulanmayan fatura satırları",
-    "unmatchedDetail": "Ürünleri ya da birimleri burada bilinmiyor. Bu stok koduyla ürünü ekleyin ya da birimi paket olarak tanımlayın; bir sonraki okumada uygulanırlar.",
-    "unmatchedCallout_one": "Invoices'tan {{count}} satır ürününü bekliyor: Entegrasyonlar'a bakın.",
-    "unmatchedCallout_other": "Invoices'tan {{count}} satır ürününü bekliyor: Entegrasyonlar'a bakın.",
-    "why": "Neden"
+    "unmatched": "Henüz uygulanmayan satırlar",
+    "unmatchedDetail": "Ürünleri ya da birimleri burada bilinmiyor veya partinin tarihi eksik. Bunu düzeltin; bir sonraki okumada uygulanırlar.",
+    "unmatchedCallout_one": "Başka bir üründen {{count}} satır bekliyor: Entegrasyonlar'a bakın.",
+    "unmatchedCallout_other": "Başka ürünlerden {{count}} satır bekliyor: Entegrasyonlar'a bakın.",
+    "why": "Neden",
+    "other": "Diğer araçlar",
+    "otherDetail": "external_id ile bir kez teslimat gönderir, stoğu ve sipariş önerisini okur.",
+    "from": "Kaynak",
+    "receipts_one": "{{count}} mal kabul, sonuncusu {{when}}",
+    "receipts_other": "{{count}} mal kabul, sonuncusu {{when}}"
   },
   "settings": {
     "title": "Ayarlar",
@@ -491,7 +495,8 @@
     "expiry": "Süresi dolacak sayılma",
     "days_one": "{{count}} gün",
     "days_other": "{{count}} gün",
-    "invoicesOn": "{{minutes}} dakikada bir okunur, {{warehouse}} deposundan",
-    "off": "Bağlı değil"
+    "invoicesOn": "{{minutes}} dakikada bir, {{warehouse}} deposundan",
+    "off": "Bağlı değil",
+    "purchasingOn": "{{minutes}} dakikada bir, {{warehouse}} deposuna"
   }
 }

@@ -428,7 +428,7 @@ export function TransferPage(ctx: Ctx) {
               </div>
               {check && (
                 <div aria-label={t("transfer.preview")} className="mb-2.5 text-xs">
-                  <p className="mb-1 mt-0 text-fg">
+                  <p className="iv-gap m-0 text-fg">
                     {t("transfer.wouldDo", {
                       added: check.added,
                       changed: check.changed,

@@ -59,8 +59,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # The image with stub Invoices in a container of its own, each request checked against
-      # its openapi.json: goods received for Purchasing, sold through Invoices, counted and approved.
+      # The image with a stub Invoices and Purchasing in a container of their own, each answer checked against their
+      # openapi.json: goods received in Purchasing, sold through Invoices, counted and approved.
       - name: End to end
         run: |
           npm ci

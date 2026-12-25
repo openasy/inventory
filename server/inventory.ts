@@ -1082,7 +1082,7 @@ export function createInventory(db: DatabaseSync, opts: InventoryOptions = {}) {
    * For Purchasing: what arrived for an order, once by its external_id. Each line is a product by its SKU (or id or
    * barcode), the quantity in its unit or a pack's, and the unit cost paid, which values the stock.
    */
-  function createReceipt(who: Actor, raw: unknown, source: Source = "purchasing") {
+  function createReceipt(who: Actor, raw: unknown, source: Source = "manual") {
     const b = body(raw, ["external_id", "warehouse", "reference", "supplier", "date", "note", "lines"]);
     const ext = b.external_id === undefined || b.external_id === null ? null : text(b.external_id, "external_id", 120);
     if (ext) {

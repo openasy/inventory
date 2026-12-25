@@ -1,4 +1,4 @@
-# Inventory. The units, warehouses and locations, valuation, reasons, approvals, counts and the link to Invoices are in
+# Inventory. The units, warehouses and locations, valuation, reasons, approvals, counts and the links to Invoices and Purchasing are in
 # inventory.yaml; products, stock, movements and counts are kept in the UI.
 #
 #   openssl rand -hex 32 > openasy-kek   # the product's key: sign-in secrets (ADR 0021). Keep it with your backups
@@ -23,8 +23,9 @@ services:
       # The address people open Inventory at.
       INVENTORY_PUBLIC_URL: ${INVENTORY_PUBLIC_URL:-http://localhost:8080}
       INVENTORY_CONFIG: /config/inventory.yaml
-      # The secret inventory.yaml names, never written in the file itself:
+      # The secrets inventory.yaml names, never written in the file itself:
       # INVENTORY_INVOICES_TOKEN: ${INVENTORY_INVOICES_TOKEN} # an Invoices token with the viewer role: sales, the catalog
+      # INVENTORY_PURCHASING_TOKEN: ${INVENTORY_PURCHASING_TOKEN} # a Purchasing token with the viewer role: deliveries
       # Sign in with your identity provider (OIDC), see the README:
       # OPENASY_OIDC_ISSUER: https://login.example.com
       # OPENASY_OIDC_CLIENT_ID: inventory

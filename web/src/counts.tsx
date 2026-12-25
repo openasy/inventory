@@ -92,7 +92,7 @@ function NewCountDialog({ ctx, onClose, onStarted }: { ctx: Ctx; onClose: () => 
         className="mb-2"
         options={(["full", "cycle", "partial"] as const).map((k) => ({ value: k, label: t(`countKind.${k}`) }))}
       />
-      <p className="mb-2.5 mt-0 text-xs text-fg-muted">{t(`countKind.${kind}Detail`)}</p>
+      <p className="iv-gap m-0 text-xs text-fg-muted">{t(`countKind.${kind}Detail`)}</p>
       <div className="grid gap-2.5">
         <SelectField
           label={t("stock.warehouse")}

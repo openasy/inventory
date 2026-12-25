@@ -1,6 +1,6 @@
 // The steps of e2e/run.sh that use the API: the owner signs in with a second factor, as in a browser, and invites Ece,
-// who works in the warehouse. The mug comes from Invoices' catalog with the five it sold; Ece receives a delivery as
-// Purchasing would, twice with the same id, counts the warehouse and sends the count; she cannot approve it, the owner
+// who works in the warehouse. The mug comes from Invoices' catalog with the five it sold; the adapters Purchasing received
+// come in once the product is added; Ece receives a delivery, twice with the same id, counts the warehouse and sends the count; she cannot approve it, the owner
 // does, and the stock and the reorder list follow.
 import { createHmac } from "node:crypto";
 
@@ -76,6 +76,16 @@ for (let i = 0; i < 30 && !mug; i++) {
 check(mug?.source === "invoices" && mug?.onHand === -5, "Invoices' stock product is added, with the five it sold");
 check((await owner.call("GET", "/api/v1/items/SVC-INSTALL")).status === 404, "a service is not stock");
 
+const waiting = (await owner.call("GET", "/api/v1/integrations")).body.purchasing;
+check(waiting.unmatched[0]?.code === "ADP-65W", "what Purchasing received waits for its product");
+await owner.call("POST", "/api/v1/items", { sku: "ADP-65W", name: "Adapter 65 W" });
+let adapter: any = null;
+for (let i = 0; i < 75 && !adapter?.onHand; i++) {
+  adapter = (await owner.call("GET", "/api/v1/items/ADP-65W")).body;
+  if (!adapter.onHand) await new Promise((r) => setTimeout(r, 1000));
+}
+check(adapter.onHand === 30 && adapter.stock[0].location === "A-01", "and comes in on the next read, into the file's location");
+
 const cable = await owner.call("POST", "/api/v1/items", { sku: "CBL-USB-C", name: "USB-C cable", unit: "C62", min: 20, max: 120, cost: 4500 });
 check(cable.status === 201, "the owner adds a product with a minimum");
 check((await ece.call("POST", "/api/v1/items", { sku: "X", name: "X" })).status === 403, "Ece cannot add products");
@@ -86,7 +96,7 @@ check(
 );
 
 const delivery = {
-  external_id: "purchasing-delivery-1",
+  external_id: "delivery-1",
   warehouse: "ist",
   reference: "PO-2026-0001",
   supplier: "Anadolu Kablo",
@@ -104,6 +114,7 @@ check((await ece.call("GET", "/api/v1/reorder")).body.items.length === 0, "nothi
 const count = await ece.call("POST", "/api/v1/counts", { warehouse: "ist", kind: "full" });
 check(count.status === 201 && count.body.blind && count.body.items.every((l: any) => l.expected === null), "Ece starts a blind count");
 await ece.call("PUT", `/api/v1/counts/${count.body.id}/lines`, { item: "CBL-USB-C", location: "A-01", counted: 100 });
+await ece.call("PUT", `/api/v1/counts/${count.body.id}/lines`, { item: "ADP-65W", location: "A-01", counted: 30 });
 await ece.call("PUT", `/api/v1/counts/${count.body.id}/lines`, { item: "MUG-01", location: "A-02", counted: 6 });
 const sent = await ece.call("POST", `/api/v1/counts/${count.body.id}/submit`);
 check(sent.body.state === "submitted", "and sends it");

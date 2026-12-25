@@ -1,6 +1,6 @@
 // Copies the parts of the other products' openapi.json that Inventory calls into server/siblings.json, so the fakes the
 // tests run against check requests and answer in exactly the shapes those products publish. Run it from a checkout
-// with the other products next to this one (../invoices) after one of them changes its API; a test compares the copy
+// with the other products next to this one (../invoices, ../purchasing) after one of them changes its API; a test compares the copy
 // with the products' files whenever they are there.
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -10,6 +10,7 @@ export const CALLS = {
     ["/api/v1/stock-movements", "get"],
     ["/api/v1/catalog", "get"],
   ],
+  purchasing: [["/api/v1/received", "get"]],
 } as const;
 
 type Doc = {

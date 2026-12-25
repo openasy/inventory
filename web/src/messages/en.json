@@ -45,7 +45,7 @@
     "signin": "Sign-in",
     "signinDetail": "How people sign in: passwords, and identity providers with OIDC.",
     "tokens": "API tokens",
-    "tokensDetail": "Tokens for scripts and other products, each with a role and an end date. Purchasing needs one with the user role or higher to send receipts.",
+    "tokensDetail": "Tokens for scripts and other products, each with a role and an end date. The user role is enough to read the stock and send receipts.",
     "adminsOnly": "Only admins see this",
     "askAnAdmin": "Ask an admin of Inventory.",
     "signOut": "Sign out",
@@ -148,7 +148,7 @@
     "restored": "{{name}} is back on the lists.",
     "saved": "Saved.",
     "underMin": "Under its minimum of {{min}}",
-    "underMinDetail": "It is on the reorder list, which Purchasing reads.",
+    "underMinDetail": "It is on the reorder list.",
     "averageCost": "Unit value",
     "minMax": "Minimum – maximum",
     "byPlace": "Stock by place",
@@ -337,7 +337,7 @@
   },
   "reorder": {
     "title": "Reorder",
-    "description": "Products under their minimum, with what brings them to their maximum. Purchasing reads this list.",
+    "description": "Products under their minimum, with what brings them to their maximum.",
     "download": "Download CSV",
     "overall": "All warehouses",
     "all": "All warehouses",
@@ -350,7 +350,7 @@
     "lastReceived": "Last received",
     "none": "Nothing is under its minimum",
     "noneDetail": "Products with a minimum show here when their stock falls under it.",
-    "purchasing": "Purchasing reads GET /api/v1/reorder and sends what arrives with POST /api/v1/receipts."
+    "purchasing": "Your purchasing tool can read this list at GET /api/v1/reorder."
   },
   "reports": {
     "title": "Reports",
@@ -431,9 +431,9 @@
   },
   "integrations": {
     "title": "Integrations",
-    "description": "Sales from Invoices take goods out of the stock; Purchasing sends what arrives and reads what to order.",
+    "description": "Invoices' sales take goods out of the stock; what Purchasing receives comes in.",
     "invoices": "Goods on issued invoices leave the stock; credit notes and cancelled invoices bring them back.",
-    "purchasing": "Purchasing sends each delivery once, and reads the reorder list and the stock.",
+    "purchasing": "Goods received against its orders come into the stock, each delivery once.",
     "state": {
       "ok": "Working",
       "failing": "Failing",
@@ -442,14 +442,18 @@
     },
     "sales": "{{count}} invoice lines taken, out of {{warehouse}}",
     "okAt": "Last read {{when}}",
-    "receipts": "{{count}} receipts, the last {{when}}",
-    "noReceipts": "Nothing received from Purchasing yet.",
+    "noReceipts": "Nothing received there yet.",
     "reference": "The API reference",
-    "unmatched": "Invoice lines not applied yet",
-    "unmatchedDetail": "Their product or unit is not known here. Add the product with this SKU, or the unit as a pack; they are applied on the next read.",
-    "unmatchedCallout_one": "{{count}} line from Invoices waits for its product: see Integrations.",
-    "unmatchedCallout_other": "{{count}} lines from Invoices wait for their product: see Integrations.",
-    "why": "Why"
+    "unmatched": "Lines not applied yet",
+    "unmatchedDetail": "Their product or unit is not known here, or the lot's date is missing. Put that right; they are applied on the next read.",
+    "unmatchedCallout_one": "{{count}} line from another product waits: see Integrations.",
+    "unmatchedCallout_other": "{{count}} lines from other products wait: see Integrations.",
+    "why": "Why",
+    "other": "Other tools",
+    "otherDetail": "Send a delivery, once by its external_id, and read the stock and what to order.",
+    "from": "From",
+    "receipts_one": "{{count}} receipt, the last {{when}}",
+    "receipts_other": "{{count}} receipts, the last {{when}}"
   },
   "settings": {
     "title": "Settings",
@@ -491,7 +495,8 @@
     "expiry": "Expiring within",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "invoicesOn": "Read every {{minutes}} minutes, out of {{warehouse}}",
-    "off": "Not linked"
+    "invoicesOn": "Every {{minutes}} min, out of {{warehouse}}",
+    "off": "Not linked",
+    "purchasingOn": "Every {{minutes}} min, into {{warehouse}}"
   }
 }

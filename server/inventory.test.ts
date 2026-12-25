@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseConfig } from "./config.ts";
-import { catalogItem, soldLine } from "./fakes.ts";
+import { catalogItem, receivedLine, soldLine } from "./fakes.ts";
 import { gtinValid } from "./inventory.ts";
 import { ALI, DENIZ, FATMA, HAKAN, LINKED, SETTINGS, seedItems, startApp, type TestApp } from "./test-app.ts";
 
@@ -253,6 +253,45 @@ describe("Purchasing", () => {
     const stock = (await app.as(HAKAN)("GET", "/api/v1/stock?sku=SRM-500")).body.stock;
     expect(stock).toMatchObject([{ item: { id: serum.id }, warehouse: "ist", lot: { code: "L7" }, quantity: 12, value: 22800 }]);
     expect((await app.as(ALI)("POST", "/api/v1/receipts", { ...receipt, external_id: "x", lines: [{ sku: "NOPE", quantity: 1 }] })).status).toBe(404);
+  });
+});
+
+describe("Purchasing's feed", () => {
+  beforeEach(async () => {
+    app = await startApp({ settings: LINKED });
+    await seedItems(app);
+  });
+
+  it("takes what arrived once, into the file's place at the price paid, and keeps what it cannot match until it can", async () => {
+    const f = app.fakes.state;
+    f.received = [
+      receivedLine(4, "CBL-USB-C", 60),
+      receivedLine(5, "LT-14", 2, { unitPrice: 3_400_000, serials: ["SN1", "SN2"] }),
+      receivedLine(6, "PAPER", 10, { unit: "box" }),
+      receivedLine(7, null, 1, { description: "Whiteboard" }),
+      receivedLine(8, "CBL-USB-C", 1, { kind: "asset" }),
+      receivedLine(9, "SRM-500", 5),
+    ];
+    await app.x.syncPurchasing();
+    await app.x.syncPurchasing();
+    const cable = (await app.as(HAKAN)("GET", "/api/v1/items/CBL-USB-C")).body;
+    expect(cable.stock).toEqual([{ warehouse: "ist", location: "A-01", lot: null, quantity: 60 }]);
+    const moves = (await app.as(HAKAN)("GET", "/api/v1/moves?item=CBL-USB-C")).body.moves;
+    expect(moves).toMatchObject([{ type: "receipt", quantity: 60, reference: "PO-2026-0031", source: "purchasing", value: 252_000 }]);
+    expect((await app.as(HAKAN)("GET", "/api/v1/items/LT-14")).body.lots.map((l: any) => l.code).sort()).toEqual(["SN1", "SN2"]);
+    const link = (await app.as(HAKAN)("GET", "/api/v1/integrations")).body.purchasing;
+    expect(link).toMatchObject({ configured: true, after: 9, receipts: 2, error: null });
+    expect(link.unmatched.map((u: any) => u.code)).toEqual(expect.arrayContaining(["PAPER", null, "SRM-500"]));
+    expect(link.unmatched).toHaveLength(3);
+    expect(app.fakes.calls("purchasing")[0]!.query).toBe("?after=0&kind=stock&limit=500");
+    // The product is added with the unit as a pack; the next round applies the line once.
+    await app.as(FATMA)("POST", "/api/v1/items", { sku: "PAPER", name: "Paper A4", packs: [{ unit: "BX", factor: 5 }] });
+    app.x.retryUnmatched();
+    app.x.retryUnmatched();
+    expect((await app.as(HAKAN)("GET", "/api/v1/items/PAPER")).body.onHand).toBe(50);
+    f.fail.purchasing.push(503);
+    await app.x.syncPurchasing();
+    expect((await app.as(HAKAN)("GET", "/api/v1/integrations")).body.purchasing.error).toContain("503");
   });
 });
 

@@ -265,6 +265,16 @@ export interface LinkState {
   errorAt: string | null;
   error: string | null;
 }
+/** A line another product gave that could not be applied yet. */
+export interface Unmatched {
+  id: string;
+  code: string | null;
+  quantity: number;
+  unit: string;
+  reference: string | null;
+  date: string;
+  reason: string;
+}
 export interface Integrations {
   invoices: LinkState & {
     url: string | null;
@@ -272,9 +282,16 @@ export interface Integrations {
     catalog: boolean | null;
     after: number;
     sales: number;
-    unmatched: Array<{ id: string; code: string; quantity: number; unit: string; reference: string | null; date: string; reason: string }>;
+    unmatched: Unmatched[];
   };
-  purchasing: { receipts: number; last: string | null };
+  purchasing: LinkState & {
+    url: string | null;
+    warehouse: string | null;
+    after: number;
+    receipts: number;
+    last: string | null;
+    unmatched: Unmatched[];
+  };
 }
 
 export interface FileState {
@@ -299,6 +316,7 @@ export interface Settings {
     expiryWarnDays: number;
     exports: { separator: string; decimal: string };
     invoices: { url: string; everyMinutes: number; warehouse: string; catalog: boolean } | null;
+    purchasing: { url: string; everyMinutes: number; warehouse: string; location: string | null } | null;
   } | null;
 }
 
