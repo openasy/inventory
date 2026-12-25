@@ -21,7 +21,24 @@ import { ArrowLeftRight, FileDown, Plus, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Ctx } from "./App.tsx";
 import type { Item, Move, MoveResult, MoveType } from "./api.ts";
-import { day, message, money, MOVE_TONE, Notice, num, parseMoney, parseQty, place, post, qty, unitName, useLoad, warehouseName, type Note } from "./common.tsx";
+import {
+  day,
+  message,
+  money,
+  MOVE_TONE,
+  Notice,
+  num,
+  parseMoney,
+  parseQty,
+  place,
+  post,
+  qty,
+  unitName,
+  useLoad,
+  warehouseName,
+  Where,
+  type Note,
+} from "./common.tsx";
 import { useT } from "./i18n.ts";
 
 export type Kind = "receipt" | "issue" | "transfer" | "adjustment";
@@ -338,7 +355,7 @@ export function MovesPage(ctx: Ctx) {
     {
       id: "where",
       header: t("moves.where"),
-      cell: (m) => (m.from && m.to ? `${place(ctx.me, m.from)} → ${place(ctx.me, m.to)}` : place(ctx.me, m.from ?? m.to)),
+      cell: (m) => <Where me={ctx.me} from={m.from} to={m.to} />,
     },
     { id: "qty", header: t("moves.quantity"), align: "right", mono: true, cell: (m) => `${sign(m)}${qty(ctx.me, m.quantity, m.item.unit, locale)}` },
     ...(viewer ? [{ id: "value", header: t("stock.value"), align: "right" as const, mono: true, cell: (m: Move) => money(m.value ?? 0, locale) }] : []),

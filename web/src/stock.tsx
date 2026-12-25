@@ -39,13 +39,13 @@ import {
   parseMoney,
   parseQty,
   patch,
-  place,
   post,
   qty,
   unitName,
   useLoad,
   warehouseName,
   when,
+  Where,
   type Note,
 } from "./common.tsx";
 import { useT } from "./i18n.ts";
@@ -530,7 +530,7 @@ export function ItemPage(ctx: Ctx & { id: string }) {
                 {
                   id: "where",
                   header: t("moves.where"),
-                  cell: (m) => (m.from && m.to ? `${place(ctx.me, m.from)} → ${place(ctx.me, m.to)}` : place(ctx.me, m.from ?? m.to)),
+                  cell: (m) => <Where me={ctx.me} from={m.from} to={m.to} />,
                 },
                 {
                   id: "qty",

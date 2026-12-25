@@ -148,7 +148,7 @@ export function ScanPage(ctx: Ctx) {
       {note && <Notice tone={note.tone}>{note.text}</Notice>}
       <div className="iv-side grid gap-2.5">
         <div className="flex min-w-0 flex-col gap-2.5">
-          <Panel title={t("scan.code")}>
+          <Panel title={t("scan.title")} description={t("scan.codeHint")}>
             <form
               className="flex items-end gap-2"
               onSubmit={(e) => {
@@ -157,15 +157,7 @@ export function ScanPage(ctx: Ctx) {
               }}
             >
               <div className="min-w-0 flex-1">
-                <TextField
-                  label={t("scan.code")}
-                  hint={t("scan.codeHint")}
-                  mono
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-
-                  autoComplete="off"
-                />
+                <TextField label={t("scan.code")} mono value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
               </div>
               <Button type="submit" variant="primary" icon={<ScanLine />} disabled={!code.trim()}>
                 {t("scan.find")}

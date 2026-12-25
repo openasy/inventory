@@ -25,7 +25,7 @@ import { ArrowLeft, Check, ClipboardList, Inbox, Plus, ScanLine, Send, Trash2, U
 import { useState } from "react";
 import type { Ctx } from "./App.tsx";
 import type { Adjustment, Count, CountDetail, CountLine, CountState, Item } from "./api.ts";
-import { del, message, money, Notice, num, parseQty, post, put, qty, useLoad, warehouseName, when, type Note } from "./common.tsx";
+import { del, message, money, Notice, num, parseQty, post, put, qty, useLoad, warehouseName, when, Where, type Note } from "./common.tsx";
 import { useT, type T } from "./i18n.ts";
 
 export const COUNT_TONE: Record<CountState, Tone> = { open: "info", submitted: "warning", approved: "success", cancelled: "neutral" };
@@ -262,19 +262,42 @@ export function CountPage(ctx: Ctx & { id: string }) {
     setCode("");
     await act(() => ctx.call<CountDetail>(`/api/v1/counts/${c.id}/lines`, put({ item: value, counted: 1, add: true })), t("counts.added", { code: value }));
   };
+  // While counting, the field comes right after the product and its location, so a phone shows them without scrolling.
+  // Those who may see what the stock says while counting have it to the right, and the location under the product.
+  const blind = open && c.items.every((l) => l.expected === null && l.difference === null && l.value === null);
+  const counted: Column<CountLine> = {
+    id: "counted",
+    header: t("counts.counted"),
+    width: open && !blind ? "17%" : undefined,
+    align: "right",
+    cell: (l) =>
+      open ? (
+        <CountedField
+          key={`${l.counted}`}
+          line={l}
+          label={t("counts.countedOf", { name: l.item.name, place: l.location ?? "" })}
+          onSave={(n) => setLine(l, n)}
+        />
+      ) : (
+        <span className="font-mono">{l.counted === null ? "–" : num(l.counted, locale)}</span>
+      ),
+  };
   const cols: Column<CountLine>[] = [
     {
       id: "item",
       header: t("stock.product"),
-      width: "34%",
+      width: blind ? "44%" : open ? "30%" : "34%",
       cell: (l) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-fg">{l.item.name}</span>
-          <span className="font-mono text-2xs text-fg-muted">{[l.item.sku, l.lot?.code].filter(Boolean).join(" · ")}</span>
+          <span className="font-mono text-2xs text-fg-muted">{[l.item.sku, l.lot?.code, open && !blind && l.location].filter(Boolean).join(" · ")}</span>
         </span>
       ),
     },
-    { id: "loc", header: t("item.location"), mono: true, cell: (l) => l.location ?? "–" },
+    ...(open && !blind
+      ? []
+      : [{ id: "loc", header: t("item.location"), width: blind ? "21%" : undefined, mono: true, cell: (l: CountLine) => l.location ?? "–" }]),
+    ...(open ? [counted] : []),
     ...(c.items.some((l) => l.expected !== null)
       ? [
           {
@@ -286,22 +309,7 @@ export function CountPage(ctx: Ctx & { id: string }) {
           },
         ]
       : []),
-    {
-      id: "counted",
-      header: t("counts.counted"),
-      align: "right",
-      cell: (l) =>
-        open ? (
-          <CountedField
-            key={`${l.counted}`}
-            line={l}
-            label={t("counts.countedOf", { name: l.item.name, place: l.location ?? "" })}
-            onSave={(n) => setLine(l, n)}
-          />
-        ) : (
-          <span className="font-mono">{l.counted === null ? "–" : num(l.counted, locale)}</span>
-        ),
-    },
+    ...(open ? [] : [counted]),
     ...(c.items.some((l) => l.difference !== null)
       ? [
           {
@@ -387,12 +395,13 @@ export function CountPage(ctx: Ctx & { id: string }) {
             }}
           >
             <div className="min-w-0 flex-1">
-              <TextField label={t("counts.scan")} hint={t("counts.scanHint")} mono value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
+              <TextField label={t("counts.scan")} mono value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
             </div>
             <Button type="submit" icon={<ScanLine />} disabled={!code.trim()}>
               {t("counts.add")}
             </Button>
           </form>
+          <p className="mb-0 mt-1 text-xs text-fg-muted">{t("counts.scanHint")}</p>
         </Panel>
       )}
       <Panel flush>
@@ -401,7 +410,7 @@ export function CountPage(ctx: Ctx & { id: string }) {
           columns={cols}
           rows={c.items}
           getRowId={(l) => `${l.item.id}:${l.location}:${l.lot?.id}`}
-          minWidth={720}
+          minWidth={blind ? 340 : 720}
           empty={t("counts.noLines")}
         />
       </Panel>
@@ -520,7 +529,7 @@ export function ApprovalsPage(ctx: Ctx) {
                     </span>
                   ),
                 },
-                { id: "where", header: t("moves.where"), cell: (a) => [warehouseName(ctx.me, a.warehouse), a.location].filter(Boolean).join(" · ") },
+                { id: "where", header: t("moves.where"), cell: (a) => <Where me={ctx.me} from={{ warehouse: a.warehouse, location: a.location }} /> },
                 {
                   id: "qty",
                   header: t("moves.quantity"),

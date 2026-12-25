@@ -115,6 +115,18 @@ export const warehouseName = (me: Me, id: string | null) => (id ? (me.warehouses
 /** A place as people say it: "Istanbul · A-01". */
 export const place = (me: Me, p: Place | null) => (p ? [warehouseName(me, p.warehouse), p.location].filter(Boolean).join(" · ") : "");
 
+/** Where a movement went from and to; a location's name such as A-01 stays on one line. */
+export function Where({ me, from, to = null }: { me: Me; from: Place | null; to?: Place | null }) {
+  const name = (p: Place | null) => <span className="whitespace-nowrap">{place(me, p)}</span>;
+  return from && to ? (
+    <>
+      {name(from)} → {name(to)}
+    </>
+  ) : (
+    name(from ?? to)
+  );
+}
+
 /** Today as YYYY-MM-DD in the browser's zone. */
 export function today() {
   const d = new Date();
